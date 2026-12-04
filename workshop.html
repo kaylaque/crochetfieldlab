@@ -8,13 +8,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="workshop.css" />
+  <link rel="stylesheet" href="workshop.css?v=25" />
 </head>
 <body>
   <!-- WELCOME -->
   <section id="welcomeScreen" class="screen welcome" aria-labelledby="welcomeTitle">
     <div class="welcome-inner">
       <a class="profile-back" href="index.html">← PROFIL CROCHET FIELD LAB</a>
+      <a class="profile-back" href="presentation/">DECK PRESENTASI →</a>
       <p class="kicker">PYTHON JOGJA · WORKSHOP</p>
       <div class="title-row">
         <h1 id="welcomeTitle">crochet<span class="accent">.py</span></h1>
@@ -53,6 +54,7 @@
       <div class="hud-item"><span class="hud-label">CHAIN</span><span id="hudChains">0 / 11</span></div>
       <div class="hud-right">
         <button id="journalButton" type="button" class="btn btn-gold small">MY JOURNAL</button>
+        <a class="btn btn-light small" href="presentation/">DECK</a>
         <a class="logo" href="index.html" aria-label="Kembali ke profil Crochet Field Lab">crochet<span class="accent-soft">.py</span></a>
       </div>
     </header>
@@ -65,6 +67,33 @@
       </nav>
 
       <section class="stage" aria-label="Kamera latihan">
+        <div id="calibBar" class="card calib-bar" hidden>
+          <div class="calib-head">
+            <h2>KALIBRASI</h2>
+            <button id="calibShoot" type="button" class="btn btn-gold">📸 JEPRET</button>
+            <button id="calibApply" type="button" class="btn btn-accent" disabled>PAKAI ANGKA INI</button>
+            <button id="calibCopy" type="button" class="btn btn-light">SALIN DATA</button>
+            <button id="calibClear" type="button" class="btn btn-light">HAPUS SEMUA</button>
+            <button id="recButton" type="button" class="btn btn-accent">● REKAM 15 DTK</button>
+          </div>
+          <div class="substep-row">
+            <label for="substepSelect" class="hint dark">SUB-LANGKAH:</label>
+            <select id="substepSelect" class="substep-select"></select>
+            <button id="substepDel" type="button" class="btn btn-light small-btn" aria-label="Hapus sub-langkah yang dipilih">−</button>
+          </div>
+          <div class="substep-row">
+            <label for="substepCustom" class="hint dark">TAMBAH:</label>
+            <input id="substepCustom" class="substep-input" type="text" maxlength="40" placeholder="mis. 2e kencangkan simpul" />
+            <button id="substepAdd" type="button" class="btn btn-gold small-btn">+ TAMBAH</button>
+          </div>
+          <div class="substep-row">
+            <span id="recCount" class="hint dark">Rekaman tersimpan: 0</span>
+            <button id="recExport" type="button" class="btn btn-light small-btn">DOWNLOAD SEMUA DATA (1 FILE)</button>
+            <label class="hint dark rec-video"><input id="recVideo" type="checkbox" /> simpan video juga</label>
+          </div>
+          <p id="calibStatus" class="hint dark" aria-live="polite">Lakukan pose yang BENAR, tekan JEPRET (hitungan 2 detik). Semua foto dianggap contoh benar.</p>
+          <p id="calibAdvice" class="calib-advice">Belum ada contoh. Tekan JEPRET saat posisi benar.</p>
+        </div>
         <div id="cameraBox" class="camera-box">
           <video id="cameraVideo" autoplay muted playsinline></video>
           <canvas id="handOverlay" aria-hidden="true"></canvas>
@@ -73,13 +102,14 @@
             <button id="cameraButton" type="button" class="btn btn-gold">▶ NYALAKAN KAMERA</button>
           </div>
           <span id="livePill" class="pill pill-live blink" hidden>● LIVE</span>
-          <button id="flipButton" type="button" class="pill pill-flip" aria-pressed="false">⇋ FLIP</button>
+          <button id="flipButton" type="button" class="pill pill-flip" aria-pressed="false">⇋ CERMIN: MATI</button>
           <span id="toast" class="toast" hidden></span>
           <span id="metricPill" class="pill pill-metric" hidden></span>
         </div>
 
         <div class="card status-card">
           <p id="statusText" class="status" aria-live="polite">Nyalakan kamera untuk mulai.</p>
+          <ol id="stepList" class="step-list" aria-label="Sub-langkah level ini" hidden></ol>
           <div class="hold-row">
             <span>TAHAN 3 DETIK</span>
             <div id="holdBar" class="hold-bar" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" aria-label="Progress tahan posisi"></div>
@@ -87,6 +117,11 @@
           </div>
           <p id="coachHint" class="hint">Tahan posisi 3 detik dulu, lalu panggil coach.</p>
           <p id="engineStatus" class="hint">Memuat Python…</p>
+        </div>
+
+        <div id="calibPanel" class="card calib" hidden>
+          <h2>FOTO KALIBRASI</h2>
+          <ol id="calibList" class="calib-list"></ol>
         </div>
       </section>
 
@@ -116,7 +151,7 @@
         </section>
         <div class="card">
           <h2>OPREK rules.py</h2>
-          <label for="rulesEditor" class="hint dark">Ubah angkanya, lalu RUN:</label>
+          <label for="rulesEditor" class="hint dark">Ubah TOLERANSI, lalu RUN:</label>
           <textarea id="rulesEditor" class="code" spellcheck="false" rows="7"></textarea>
           <div class="row">
             <button id="runButton" type="button" class="btn btn-gold">▶ RUN</button>
@@ -170,7 +205,82 @@
     <div class="bricks" aria-hidden="true"></div>
   </section>
 
+  <!-- FINISH -->
+  <section id="finishScreen" class="screen finish" hidden aria-labelledby="finishTitle">
+    <div class="finish-inner">
+      <div class="stars" aria-hidden="true"><i></i><i class="pink"></i><i></i></div>
+      <p class="kicker light">SEMUA LEVEL CLEAR · <span id="finishName">PLAYER</span></p>
+      <h1 id="finishTitle" class="pop">SEPUH!</h1>
+      <p class="finish-msg">Waw, kamu sudah sepuh dan siap lanjut ke workshop yang lebih advance!! Selamat🤩</p>
+      <div class="card finish-stats">
+        <div><span class="hud-label dark">LEVEL CLEAR</span><span class="stat-num">6 / 6</span></div>
+        <div><span class="hud-label dark">CHAIN</span><span id="finishChains" class="stat-num">0</span></div>
+      </div>
+      <div class="row center">
+        <button id="replayButton" type="button" class="btn btn-light big">↺ ULANGI PERMAINAN</button>
+        <button id="boothOpenButton" type="button" class="btn btn-gold big">SHARE PROGRES ▶</button>
+      </div>
+    </div>
+    <div class="bricks" aria-hidden="true"></div>
+  </section>
+
+  <!-- PHOTO BOOTH -->
+  <section id="boothScreen" class="screen booth" hidden aria-labelledby="boothTitle">
+    <header class="hud">
+      <h1 id="boothTitle" class="booth-title">PHOTO BOOTH</h1>
+      <span class="logo">crochet<span class="accent-soft">.py</span></span>
+    </header>
+    <main class="booth-main">
+      <div class="booth-frame">
+        <video id="boothVideo" autoplay muted playsinline hidden></video>
+        <canvas id="boothCanvas" aria-label="Pratinjau foto dengan bingkai crochet.py"></canvas>
+        <img id="boothPhoto" alt="Foto kamu dengan bingkai crochet.py" hidden />
+        <div id="boothFlash" class="booth-flash" hidden></div>
+        <span id="boothCount" class="booth-count" hidden></span>
+      </div>
+      <div class="booth-side">
+        <p id="boothStatus" class="booth-status" aria-live="polite"></p>
+        <div id="boothBefore" class="booth-actions">
+          <button id="shootButton" type="button" class="btn btn-gold big">📸 AMBIL FOTO</button>
+          <button id="boothFlip" type="button" class="btn btn-light" aria-pressed="false">⇋ FLIP KAMERA</button>
+          <fieldset class="filters">
+            <legend>FILTER</legend>
+            <label class="choice"><input type="radio" name="filter" value="normal" /> NORMAL</label>
+            <label class="choice"><input type="radio" name="filter" value="cerah" checked /> CERAH</label>
+            <label class="choice"><input type="radio" name="filter" value="glow" /> SOFT GLOW</label>
+            <label class="choice"><input type="radio" name="filter" value="pink" /> PINKY</label>
+            <label class="choice"><input type="radio" name="filter" value="retro" /> RETRO</label>
+          </fieldset>
+        </div>
+        <div id="boothAfter" class="booth-actions" hidden>
+          <p class="tag-hint">Upload fotomu &amp; jangan lupa tag <b>@pyladies.yk</b> ya! 🧶</p>
+          <div class="row">
+            <button id="downloadButton" type="button" class="btn btn-gold">DOWNLOAD FOTO</button>
+            <button id="retakeButton" type="button" class="btn btn-light">FOTO ULANG</button>
+          </div>
+        </div>
+        <button id="boothBack" type="button" class="btn btn-light">◀ KEMBALI</button>
+      </div>
+    </main>
+    <div class="bricks" aria-hidden="true"></div>
+  </section>
+
   <!-- LEVEL UP -->
+  <!-- HELPER PIN -->
+  <div id="coachModal" class="levelup coach-modal" hidden role="dialog" aria-modal="true" aria-labelledby="coachModalTitle">
+    <form id="coachForm" class="card coach-card">
+      <h2 id="coachModalTitle">KHUSUS HELPER</h2>
+      <p class="hint dark">Panggil helper untuk mengecek hasil rajutanmu, lalu helper memasukkan sandinya.</p>
+      <label for="coachPin" class="hint dark">SANDI HELPER</label>
+      <input id="coachPin" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" class="pin-input" />
+      <p id="coachError" class="hint bad-text" aria-live="polite"></p>
+      <div class="row">
+        <button type="submit" class="btn btn-accent">OK ✓</button>
+        <button id="coachCancel" type="button" class="btn btn-light">BATAL</button>
+      </div>
+    </form>
+  </div>
+
   <div id="levelUp" class="levelup" hidden role="dialog" aria-modal="true" aria-labelledby="levelUpTitle">
     <div class="levelup-inner">
       <h2 id="levelUpTitle" class="pop">LEVEL UP!</h2>
@@ -181,6 +291,6 @@
   </div>
 
   <script src="course-video.js"></script>
-  <script src="workshop.js" type="module"></script>
+  <script src="workshop.js?v=25" type="module"></script>
 </body>
 </html>
