@@ -21,7 +21,7 @@ const document = {
   addEventListener(type,fn){events['document:'+type]=fn;}
 };
 const store = new Map();
-const sandbox = vm.createContext({document, window:{CourseVideo:{init(){calls.push('init');},openLesson(i){calls.push(i);},pause(){calls.push('pause');}},scrollTo(){}},location:{href:'http://localhost/workshop.html',search:''},URL,
+const sandbox = vm.createContext({document, window:{CourseVideo:{init(){calls.push('init');},openLesson(i){calls.push(i);},pause(){calls.push('pause');}},scrollTo(){}},location:{href:'http://localhost/workshop.html?langkah',search:'?langkah'},URL,
   localStorage:{getItem(k){return store.get(k)??null;},setItem(k,v){store.set(k,v);},removeItem(k){store.delete(k);}},
   fetch:()=>new Promise(()=>{}), navigator:{}, requestAnimationFrame(){},cancelAnimationFrame(){}, performance:{now:()=>0},console,confirm:()=>true});
 vm.runInContext(fs.readFileSync('workshop.js','utf8'),sandbox,{filename:'workshop.js'});
@@ -56,4 +56,18 @@ for (const c of ['2f', '2e', '2d']) for (const r of recs.filter((x) => code(x) =
   t2 += 100; sandbox.__hands = f.hands; vm.runInContext(`updateSteps(__hands.length >= 2, '', __hands, ${t2})`, sandbox);
 }
 assert.equal(vm.runInContext('stepIndex', sandbox), 0, 'later sub-steps do not count while 2a is expected');
+// A helper PIN in ?langkah mode skips one sub-step instead of the whole level.
+vm.runInContext('player.level = 2; renderLevels(); holdDone = false; stepIndex = 2;', sandbox);
+sandbox.crypto = globalThis.crypto; sandbox.TextEncoder = TextEncoder;
+sandbox.__skip = async () => {
+  element('coachPin').value = 'syifapy';
+  await vm.runInContext('submitCoachPin({ preventDefault() {} })', sandbox);
+};
 console.log('PASS: recorded sub-steps complete slip knot, chain and single crochet in order; out-of-order does not.');
+
+(async () => {
+  await sandbox.__skip();
+  assert.equal(vm.runInContext('stepIndex', sandbox), 3, 'helper skips 2c to 2d');
+  assert.equal(vm.runInContext('player.level', sandbox), 2, 'level does not change on a skipped sub-step');
+  console.log('PASS: helper skips one sub-step in ?langkah mode.');
+})().catch((e) => { console.error(e); process.exit(1); });

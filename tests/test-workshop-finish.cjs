@@ -39,4 +39,12 @@ assert.equal(element('finishScreen').hidden,true);
 assert.equal(element('gameScreen').hidden,false,'replay returns to the game');
 const saved=JSON.parse(store.get('crochetpy-workshop-v1'));
 assert.equal(saved.level,0,'replay is saved');
-console.log('PASS: finish screen after last level, replay resets progress.');
+// Default mode: sub-steps are a guide only and helpers can pass levels 1-5.
+assert.equal(vm.runInContext('STEP_MATCHING',sandbox),false,'sub-step matching is off by default');
+for (const lv of [1,2,3,4,5]) {
+  vm.runInContext(`player.level=${lv};renderLevels()`,sandbox);
+  assert.equal(element('coachButton').disabled,false,`helper can pass level ${lv}`);
+}
+vm.runInContext('player.level=0;renderLevels()',sandbox);
+assert.equal(element('coachButton').disabled,true,'level 0 passes by itself, no helper button');
+console.log('PASS: finish screen after last level, replay resets progress, helpers pass levels 1-5.');
